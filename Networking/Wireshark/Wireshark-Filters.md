@@ -1,612 +1,538 @@
-Wireshark Filter Commands – Complete Notes
+# 🦈 Wireshark Filter Commands – Complete Reference & Cheat Sheet
+
+Wireshark filters are used to isolate specific network packets from captured traffic. Instead of manually analyzing thousands of packets, filters allow you to capture or display only the exact traffic required for troubleshooting, network engineering, or security investigations.
+
+---
+
+## 1. Capture Filters vs. Display Filters
 ![](images/1.png)
-1. Introduction to Wireshark Filters
-Wireshark filters are used to identify specific network packets from captured network traffic. Instead of analysing thousands of packets, we can use filters to display or capture only the traffic we are interested in.
-
-Wireshark has two main types of filters:
-1. Capture Filters
-2. Display Filters
-1.1 Capture Filters vs Display Filters
-Capture Filter	Display Filter
-Filters packets before capturing	Filters packets after capturing
-Determines what traffic Wireshark records	Determines what traffic Wireshark displays
-Uses BPF syntax	Uses Wireshark filter syntax
-Cannot recover packets that were not captured	Can show or hide packets from the existing capture
-Example: port 80	Example: tcp.port == 80
-
-Example:
-- Capture Filter: host 192.168.1.100
-- Display Filter: ip.addr == 192.168.1.100
-
-2. Capture Filters
-Capture filters are applied before starting a packet capture.
-
-They help reduce unnecessary network traffic and capture only the packets required for investigation.
-2.1 Filtering by IP Address
-1. Capture traffic to or from a specific IP address
-host 172.18.5.4
-
-
-Captures packets where 172.18.5.4 is either the source or destination.
-
-2. Capture traffic from a specific IP address
-src host 172.18.5.4
-
-
-Captures only packets originating from this IP.
-
-3. Capture traffic going to a specific IP address
-dst host 172.18.5.4
-
-
-Captures only packets destined for this IP.
-2.2 Filtering by Network Range
-4. Capture traffic from or to an entire network
-net 192.168.0.0/24
-
-
-Captures traffic involving IP addresses in the 192.168.0.0/24 network.
-
-5. Capture traffic originating from a network
-src net 192.168.0.0/24
-
-
-6. Capture traffic destined for a network
-dst net 192.168.0.0/24
-
-
-Alternative subnet mask syntax:
-net 192.168.0.0 mask 255.255.255.0
-
-
-2.3 Filtering by Port
-7. Capture DNS traffic
-port 53
-
-
-Captures traffic using port 53 (DNS).
-
-8. Capture HTTP traffic
-port 80
-
-
-9. Capture HTTPS traffic
-port 443
-
-
-10. Capture SSH traffic
-port 22
-
-
-11. Exclude HTTP and SMTP traffic
-host www.example.com and not (port 80 or port 25)
-
-
-Captures traffic involving the specified host except traffic using ports 80 and 25.
-2.4 Filtering by Protocol
-12. Capture only IPv4 traffic
-ip
-
-
-13. Capture only IPv6 traffic
-ip6
-
-
-14. Capture only ARP traffic
-arp
-
-
-15. Exclude ARP and DNS traffic
-port not 53 and not arp
-
-
-16. Capture only TCP traffic
-tcp
-
-
-17. Capture only UDP traffic
-udp
-
-
-2.5 Filtering by Port Range
-18. Capture TCP traffic within a port range
-tcp portrange 1501-1549
-
-
-Captures TCP packets where either the source or destination port is within the specified range.
-2.6 Ethernet Filtering
-19. Capture only EAPOL traffic
-ether proto 0x888e
-
-
-EAPOL is used in network authentication, including WPA/WPA2 enterprise authentication.
-
-20. Exclude LLDP multicast traffic
-not ether dst 01:80:c2:00:00:0e
-
-
-21. Capture only unicast traffic
-not broadcast and not multicast
-
-
-
-3. Display Filters
-Display filters are used after capturing network traffic.
-
-They allow us to analyse specific packets without deleting or modifying the original packet capture.
-
-Important
- Display filters are the filters you normally enter in the filter bar at the top of Wireshark.
-3.1 Filtering by IP Address
-1. Show traffic to or from a specific IP
-ip.addr == 192.168.1.100
-
-
-Displays packets where the IP address appears as either source or destination.
-
-2. Show traffic from a specific IP
-ip.src == 192.168.1.100
-
-
-3. Show traffic going to a specific IP
-ip.dst == 10.0.0.5
-
-
-4. Show communication between two IP addresses
-ip.addr == 192.168.1.100 && ip.addr == 10.0.0.5
-
-
-Displays packets involving both specified IP addresses.
-
-5. Exclude traffic to and from a particular IP
-!(ip.addr == 192.168.1.100)
-
-
-Useful when excluding a particular machine from an investigation.
-3.2 Filtering by Protocol
-6. Display only HTTP traffic
-http
-
-
-7. Display only DNS traffic
-dns
-
-
-8. Display only TCP traffic
-tcp
-
-
-9. Display only UDP traffic
-udp
-
-
-10. Display only ICMP traffic
-icmp
-
-
-11. Display only ARP traffic
-arp
-
-
-12. Display only TLS traffic
-tls
-
-
-13. Exclude ARP and DNS traffic
-!(arp || dns)
-
-
-This removes ARP and DNS packets from the displayed results.
-3.3 Filtering by Port
-14. Show TCP traffic using port 443
-tcp.port == 443
-
-
-15. Show TCP traffic using port 80
-tcp.port == 80
-
-
-16. Show traffic using destination port 443
-tcp.dstport == 443
-
-
-17. Show traffic using source port 443
-tcp.srcport == 443
-
-
-18. Show UDP traffic using port 53
-udp.port == 53
-
-
-19. Show HTTP traffic using a non-standard port
-tcp.port != 80 && tcp.port != 443 && http
-
-
-Useful for investigating HTTP traffic running on unusual ports.
-
-4. TCP Flags and Connection Analysis
-TCP flags are important when investigating network connections, port scans and suspicious activity.
-4.1 TCP SYN Packets
-1. Find TCP SYN packets
-tcp.flags.syn == 1
-
-
-SYN is used to initiate a TCP connection.
-
-2. Find SYN packets without ACK
-tcp.flags.syn == 1 && tcp.flags.ack == 0
-
-
-Shows initial TCP connection requests.
-
-Useful for identifying possible port scanning activity.
-
-3. Find TCP ACK packets
-tcp.flags.ack == 1
-
-
-4. Find TCP RST packets
-tcp.flags.reset == 1
-
-
-RST packets are used to reset or terminate a TCP connection unexpectedly.
-
-5. Find TCP FIN packets
-tcp.flags.fin == 1
-
-
-FIN is used for normal TCP connection termination.
-
-6. Find TCP packets with PSH flag
-tcp.flags.push == 1
-
-
-PSH indicates that data should be pushed to the receiving application.
-4.2 TCP Window Analysis
-7. Find TCP packets with zero window size
-tcp.window_size == 0
-
-
-A zero TCP window indicates that the receiver currently cannot accept additional data.
-
-8. Find zero-window packets excluding RST
-tcp.window_size == 0 && tcp.flags.reset != 1
-
-
-Useful for investigating TCP flow-control problems.
-
-5. HTTP Traffic Analysis
-HTTP filters are useful when investigating web requests, suspicious downloads, login activity and possible data exfiltration.
-
-1. Show HTTP requests
-http.request
-
-
-2. Show HTTP GET requests
-http.request.method == "GET"
-
-
-GET requests are generally used to retrieve resources from a web server.
-
-3. Show HTTP POST requests
-http.request.method == "POST"
-
-
-POST requests are commonly used to submit data to a server.
-
-4. Filter HTTP responses
-http.response
-
-
-5. Search HTTP requests containing a particular URL
-http.request.uri contains "login"
-
-
-6. Search HTTP User-Agent containing curl
-http.user_agent contains "curl"
-
-
-Useful for identifying automated clients and command-line tools.
-
-7. Search packets containing the word password
-frame contains "password"
-
-
-Searches packet bytes for the specified text.
-
-8. Filter HTTP traffic containing a particular string
-http contains "admin"
-
-
-
-6. DNS Traffic Analysis
-DNS is used to translate domain names into IP addresses.
-
-During security investigations, DNS analysis can help identify suspicious domain lookups and potential Command and Control (C2) communication.
-
-1. Show all DNS packets
-dns
-
-
-2. Show DNS queries
-dns.flags.response == 0
-
-
-3. Show DNS responses
-dns.flags.response == 1
-
-
-4. Filter DNS queries for a particular domain
-dns.qry.name == "example.com"
-
-
-5. Find failed DNS responses
-dns.flags.rcode != 0
-
-
-Useful for investigating failed domain resolution.
-
-7. TLS / HTTPS Traffic Analysis
-HTTPS encrypts application data, but some connection information can still be visible during the TLS handshake.
-
-1. Show TLS Client Hello packets
-tls.handshake.type == 1
-
-
-Client Hello is the initial TLS handshake message sent by a client.
-
-2. Show TLS Server Hello packets
-tls.handshake.type == 2
-
-
-3. Filter by TLS Server Name (SNI)
-tls.handshake.extensions_server_name contains "example"
-
-
-SNI can reveal the requested hostname during the TLS handshake when it is visible.
-
-4. Show TLS traffic using port 443
-tcp.port == 443 && tls
-
-
-
-8. Advanced Display Filters
-8.1 Searching Packet Contents
-1. Search for a specific word
-frame contains "password"
-
-
-2. Search for a hexadecimal byte sequence
-udp contains 81:60:03
-
-
-3. Search for a particular SIP To header
-sip.To contains "a1762"
-
-
-8.2 Regular Expression Filtering
-The matches operator allows searching using regular expressions.
-
-Example: Find HTTP requests whose URI ends with gl=se
-http.request.uri matches "gl=se$"
-
-
-Here, $ represents the end of the string.
-8.3 MAC Address Filtering
-1. Show packets from a particular MAC address
-eth.src == 00:11:22:33:44:55
-
-
-2. Show packets going to a particular MAC address
-eth.dst == 00:11:22:33:44:55
-
-
-3. Show packets from or to a particular MAC address
-eth.addr == 00:11:22:33:44:55
-
-
-4. Filter by manufacturer OUI
-eth.addr[0:3] == 00:06:5B
-
-
-OUI (Organizationally Unique Identifier) identifies the manufacturer portion of a MAC address.
-
-9. Malware and Suspicious Activity Detection
-These filters can help identify suspicious network behaviour during packet analysis.
-9.1 Port Scanning Detection
-tcp.flags.syn == 1 && tcp.flags.ack == 0
-
-
-Identifies initial TCP connection attempts.
-
-If one source IP sends SYN packets to many destination ports, it may indicate port scanning.
-9.2 Suspicious SMB Traffic
-smb || smb2
-
-
-Displays SMB traffic, which is commonly used for Windows file sharing.
-
-Useful when investigating suspicious SMB connections or lateral movement.
-9.3 Suspicious RPC Traffic
-dcerpc
-
-
-Displays DCE/RPC traffic, which is commonly used by Windows services.
-9.4 Suspicious Connections to Common Windows Ports
-tcp.dstport == 135 || tcp.dstport == 445 || tcp.dstport == 1433
-
-
-Displays connections to:
-Port	Service
-135	MS RPC
-445	SMB
-1433	Microsoft SQL Server
-
-These ports are commonly used by Windows services and may be targeted during network attacks.
-9.5 Identify Possible Data Exfiltration
-http.request.method == "POST"
-
-
-Helps identify HTTP requests that submit data to a server. However, not every POST request is malicious.
-9.6 Detect TCP Retransmissions
-tcp.analysis.retransmission
-
-
-Displays TCP retransmissions.
-
-To exclude retransmissions:
-!tcp.analysis.retransmission
-
-
-Retransmissions may indicate packet loss, congestion or network problems.
-
-10. Following Network Conversations
-One of the most useful Wireshark features is Follow TCP Stream.
-
-Steps:
-1. Select a TCP packet.
-2. Right-click the packet.
-3. Select Follow.
-4. Select TCP Stream.
-Wireshark displays the complete TCP conversation between the communicating endpoints, where the payload is available for decoding.
-
-Example filter:
-tcp.stream == 4
-
-
-Displays packets belonging to TCP stream number 4.
-
-You can also use:
-udp.stream == 2
-
-
-To display packets belonging to UDP stream number 2.
-
-11. Important Wireshark Operators
-These operators help combine multiple conditions in a single filter.
-
-| Operator | Meaning | Example |
-|---|---|---|
-| == | Equal to | tcp.port == 80 |
-| != | Not equal to | tcp.port != 443 |
-| > | Greater than | frame.len > 1000 |
-| < | Less than | frame.len < 100 |
-| >= | Greater than or equal | frame.len >= 500 |
-| <= | Less than or equal | frame.len <= 1000 |
-| && | AND | tcp && ip |
-| || | OR | tcp || udp |
-| ! | NOT | !arp |
-| contains | Search for content | http contains "admin" |
-| matches | Regular expression | http.request.uri matches "login" |
-AND vs OR vs NOT
-AND (&&)
-
-Both conditions must be true.
-ip.addr == 192.168.1.10 && tcp.port == 80
-
-
-Shows TCP port 80 traffic involving the specified IP.
-
-OR (||)
-
-At least one condition must be true.
-dns || http
-
-
-Shows DNS or HTTP traffic.
-
-NOT (!)
-
-Excludes the specified condition.
-!arp
-
-
-Hides ARP packets.
-
-12. Important Wireshark Gotchas
-One important concept when using Wireshark filters is the difference between ip.addr, ip.src and ip.dst.
-
-For example:
-ip.addr == 10.43.54.65
-
-
-This is equivalent to:
-ip.src == 10.43.54.65 || ip.dst == 10.43.54.65
-
-
-Both source and destination addresses are checked.
-
-Incorrect way to exclude an IP:
-ip.addr != 10.43.54.65
-
-
-This does not reliably exclude all packets involving that IP because Wireshark evaluates the source and destination fields separately.
-
-Correct way:
-!(ip.addr == 10.43.54.65)
-
-
-This excludes all packets where the specified IP appears as either source or destination.
-
-The same concept is important when filtering TCP ports, UDP ports and MAC addresses.
-
-13. Quick Reference – Most Useful Wireshark Filters
-These are some of the most frequently used filters during network troubleshooting, SOC analysis and cybersecurity investigations.
-
-| Purpose | Display Filter |
-|---|---|
-| All HTTP | http |
-| All HTTPS/TLS | tls |
-| All DNS | dns |
-| All TCP | tcp |
-| All UDP | udp |
-| All ICMP | icmp |
-| All ARP | arp |
-| Specific IP | ip.addr == 192.168.1.10 |
-| Source IP | ip.src == 192.168.1.10 |
-| Destination IP | ip.dst == 192.168.1.10 |
-| Port 80 | tcp.port == 80 |
-| Port 443 | tcp.port == 443 |
-| DNS queries | dns.flags.response == 0 |
-| DNS responses | dns.flags.response == 1 |
-| TCP SYN | tcp.flags.syn == 1 |
-| TCP SYN without ACK | tcp.flags.syn == 1 && tcp.flags.ack == 0 |
-| TCP RST | tcp.flags.reset == 1 |
-| TCP FIN | tcp.flags.fin == 1 |
-| HTTP GET | http.request.method == "GET" |
-| HTTP POST | http.request.method == "POST" |
-| HTTP requests | http.request |
-| TLS Client Hello | tls.handshake.type == 1 |
-| TCP retransmission | tcp.analysis.retransmission |
-| TCP zero window | tcp.window_size == 0 |
-| Exclude ARP and DNS | !(arp || dns) |
-| Search password | frame contains "password" |
-| Specific TCP stream | tcp.stream == 4 |
-| Specific UDP stream | udp.stream == 2 |
-
-14. Practical SOC Investigation Examples
-Here are some examples of how you can combine filters during real-world network investigations.
-Investigation	Filter
-Identify possible port scans	tcp.flags.syn == 1 && tcp.flags.ack == 0
-Investigate suspicious DNS queries	dns.flags.response == 0
-Investigate HTTP POST requests	http.request.method == "POST"
-Find connections to SMB	tcp.port == 445
-Investigate RPC connections	tcp.port == 135
-Identify failed DNS queries	dns.flags.rcode != 0
-Investigate TLS handshakes	tls.handshake.type == 1
-Find TCP connection resets	tcp.flags.reset == 1
-Identify retransmissions	tcp.analysis.retransmission
-Exclude broadcast noise	!eth.dst == ff:ff:ff:ff:ff:ff
-
-
-15. Important Points to Remember
-1. Capture Filters decide which packets Wireshark records.
-2. Display Filters decide which captured packets Wireshark shows.
-3. Capture filters use BPF syntax, whereas display filters use Wireshark-specific syntax.
-4. ip.addr checks both source and destination IP addresses.
-5. ip.src checks only the source IP.
-6. ip.dst checks only the destination IP.
-7. && means AND, || means OR, and ! means NOT.
-8. TCP SYN packets can help identify connection attempts and possible port scanning.
-9. DNS analysis can help identify suspicious domain lookups.
-10. TLS Client Hello may reveal SNI information, even when application data is encrypted.
+Wireshark utilizes two distinct filtering engines depending on whether you are filtering traffic **before** or **after** it is recorded.
+
+| Feature | Capture Filter | Display Filter |
+| :--- | :--- | :--- |
+| **When Applied** | Before starting packet capture | After packets are already captured |
+| **Function** | Determines what traffic Wireshark records to disk | Determines what traffic Wireshark shows on screen |
+| **Syntax** | BPF (Berkeley Packet Filter) syntax | Wireshark proprietary filter syntax |
+| **Data Recovery** | **Cannot** recover packets excluded during capture | **Can** show/hide packets non-destructively |
+| **Performance** | Saves disk space and CPU during heavy traffic | Uses more RAM/CPU if capture file is huge |
+| **Example** | `port 80` or `host 192.168.1.100` | `tcp.port == 80` or `ip.addr == 192.168.1.100` |
+
+---
+
+## 2. Capture Filters (BPF Syntax)
+
+Capture filters are entered in the **Capture Options** bar before starting a live capture. They rely on Berkeley Packet Filter (BPF) syntax.
+
+### 2.1 Filtering by IP Address & Host
+* **Traffic to or from a specific IP:**
+  ```text
+  host 172.18.5.4
+  ```
+* **Traffic originating from a specific IP (Source):**
+  ```text
+  src host 172.18.5.4
+  ```
+* **Traffic destined for a specific IP (Destination):**
+  ```text
+  dst host 172.18.5.4
+  ```
+* **Exclude a specific host:**
+  ```text
+  not host 192.168.1.50
+  ```
+
+### 2.2 Filtering by Network Range (CIDR & Subnet)
+* **Traffic to or from an entire subnet (CIDR):**
+  ```text
+  net 192.168.0.0/24
+  ```
+* **Traffic originating from a specific network:**
+  ```text
+  src net 192.168.0.0/24
+  ```
+* **Traffic destined for a specific network:**
+  ```text
+  dst net 192.168.0.0/24
+  ```
+* **Alternative subnet mask syntax:**
+  ```text
+  net 192.168.0.0 mask 255.255.255.0
+  ```
+
+### 2.3 Filtering by Port & Port Ranges
+* **Capture DNS traffic (Port 53):**
+  ```text
+  port 53
+  ```
+* **Capture HTTP (80), HTTPS (443), or SSH (22):**
+  ```text
+  port 80
+  port 443
+  port 22
+  ```
+* **Capture multiple specific ports:**
+  ```text
+  port 80 or port 443 or port 8080
+  ```
+* **Capture only source or destination ports:**
+  ```text
+  src port 443
+  dst port 53
+  ```
+* **Capture TCP traffic within a port range:**
+  ```text
+  tcp portrange 1501-1549
+  ```
+* **Capture UDP traffic within a port range:**
+  ```text
+  udp portrange 10000-20000
+  ```
+* **Exclude specific web/mail ports for a host:**
+  ```text
+  host www.example.com and not (port 80 or port 25)
+  ```
+
+### 2.4 Filtering by Protocol
+* **IPv4 or IPv6 only:**
+  ```text
+  ip
+  ip6
+  ```
+* **Transport layer protocols (TCP / UDP / ICMP):**
+  ```text
+  tcp
+  udp
+  icmp
+  ```
+* **ARP traffic only:**
+  ```text
+  arp
+  ```
+* **Exclude ARP and DNS noise:**
+  ```text
+  not arp and port not 53
+  ```
+
+### 2.5 Layer 2 / Ethernet & VLAN Filtering
+* **Capture specific MAC address:**
+  ```text
+  ether host 00:11:22:33:44:55
+  ```
+* **Capture only EAPOL (WPA/WPA2 Enterprise Authentication) traffic:**
+  ```text
+  ether proto 0x888e
+  ```
+* **Exclude LLDP multicast traffic:**
+  ```text
+  not ether dst 01:80:c2:00:00:0e
+  ```
+* **Capture only Unicast traffic (exclude Broadcast & Multicast):**
+  ```text
+  not broadcast and not multicast
+  ```
+* **Capture VLAN-tagged traffic (802.1Q):**
+  ```text
+  vlan
+  vlan 100
+  ```
+
+---
+
+## 3. Display Filters (Wireshark Syntax)
+
+Display filters are typed into the **Display Filter Bar** at the top of Wireshark after traffic is captured.
+
+### 3.1 IP Address & Subnet Filtering
+* **Traffic to or from a specific IP:**
+  ```wireshark
+  ip.addr == 192.168.1.100
+  ```
+* **Traffic from a specific source IP:**
+  ```wireshark
+  ip.src == 192.168.1.100
+  ```
+* **Traffic going to a specific destination IP:**
+  ```wireshark
+  ip.dst == 10.0.0.5
+  ```
+* **Communication strictly between two specific IPs:**
+  ```wireshark
+  ip.addr == 192.168.1.100 && ip.addr == 10.0.0.5
+  ```
+* **Exclude traffic involving a specific IP:**
+  ```wireshark
+  !(ip.addr == 192.168.1.100)
+  ```
+* **Filter by IPv4 Subnet (CIDR):**
+  ```wireshark
+  ip.addr == 192.168.1.0/24
+  ```
+* **Filter by IPv6 Address:**
+  ```wireshark
+  ipv6.addr == 2001:db8::1
+  ```
+* **Filter by Time-to-Live (TTL) (Useful for OS fingerprinting or routing loops):**
+  ```wireshark
+  ip.ttl < 64
+  ip.ttl == 128
+  ```
+
+### 3.2 Protocol & Port Filtering
+* **Common Protocols:**
+  ```wireshark
+  http
+  dns
+  tcp
+  udp
+  icmp
+  arp
+  tls
+  dhcp
+  ssh
+  ftp
+  smtp
+  ```
+* **Exclude common background noise (ARP, DNS, SSDP, mDNS):**
+  ```wireshark
+  !(arp || dns || ssdp || mdns)
+  ```
+* **TCP / UDP Ports:**
+  ```wireshark
+  tcp.port == 443
+  tcp.dstport == 80
+  tcp.srcport == 8080
+  udp.port == 53
+  ```
+* **Filter multiple ports using the `in` operator:**
+  ```wireshark
+  tcp.port in {80 443 8080 8443}
+  ```
+* **HTTP running on non-standard ports:**
+  ```wireshark
+  http && tcp.port != 80 && tcp.port != 443
+  ```
+
+---
+
+## 4. TCP Flags, Connection & Performance Analysis
+
+### 4.1 TCP Flags
+* **TCP SYN packets (Connection initiation):**
+  ```wireshark
+  tcp.flags.syn == 1
+  ```
+* **SYN packets without ACK (Initial connection request / Port scan indicator):**
+  ```wireshark
+  tcp.flags.syn == 1 && tcp.flags.ack == 0
+  ```
+* **SYN-ACK packets (Server accepting connection):**
+  ```wireshark
+  tcp.flags.syn == 1 && tcp.flags.ack == 1
+  ```
+* **TCP ACK packets:**
+  ```wireshark
+  tcp.flags.ack == 1
+  ```
+* **TCP RST packets (Abrupt connection reset/rejection):**
+  ```wireshark
+  tcp.flags.reset == 1
+  ```
+* **TCP FIN packets (Graceful connection termination):**
+  ```wireshark
+  tcp.flags.fin == 1
+  ```
+* **TCP PSH packets (Push buffered data immediately to application):**
+  ```wireshark
+  tcp.flags.push == 1
+  ```
+* **Xmas Scan detection (FIN, PSH, and URG flags all set):**
+  ```wireshark
+  tcp.flags.fin == 1 && tcp.flags.push == 1 && tcp.flags.urg == 1
+  ```
+* **NULL Scan detection (No flags set at all):**
+  ```wireshark
+  tcp.flags == 0x000
+  ```
+
+### 4.2 TCP Performance & Troubleshooting
+* **TCP Retransmissions (Packet loss or congestion):**
+  ```wireshark
+  tcp.analysis.retransmission
+  ```
+* **Fast Retransmissions:**
+  ```wireshark
+  tcp.analysis.fast_retransmission
+  ```
+* **Duplicate ACKs (Indicates missed packets):**
+  ```wireshark
+  tcp.analysis.duplicate_ack
+  ```
+* **TCP Zero Window (Receiver buffer is full; cannot accept more data):**
+  ```wireshark
+  tcp.window_size == 0
+  ```
+* **Zero Window excluding RST packets:**
+  ```wireshark
+  tcp.window_size == 0 && tcp.flags.reset != 1
+  ```
+* **Out-of-Order TCP segments:**
+  ```wireshark
+  tcp.analysis.out_of_order
+  ```
+* **All TCP Analysis anomalies (Errors/Warnings):**
+  ```wireshark
+  tcp.analysis.flags
+  ```
+* **High round-trip time (Slow network response > 200ms):**
+  ```wireshark
+  tcp.analysis.ack_rtt > 0.2
+  ```
+
+---
+
+## 5. Application Layer Protocol Analysis
+
+### 5.1 HTTP Traffic Analysis
+* **All HTTP requests or responses:**
+  ```wireshark
+  http.request
+  http.response
+  ```
+* **Filter by HTTP Method:**
+  ```wireshark
+  http.request.method == "GET"
+  http.request.method == "POST"
+  http.request.method == "PUT"
+  http.request.method == "DELETE"
+  ```
+* **Filter by HTTP Response Status Code:**
+  ```wireshark
+  http.response.code == 200
+  http.response.code == 404
+  http.response.code >= 400
+  ```
+* **Search HTTP URI / URL:**
+  ```wireshark
+  http.request.uri contains "login"
+  http.request.full_uri contains "admin"
+  ```
+* **Filter by HTTP Host header (Website domain):**
+  ```wireshark
+  http.host contains "example.com"
+  ```
+* **Inspect User-Agent strings (Detect scripts/bots like curl, python, wget):**
+  ```wireshark
+  http.user_agent contains "curl"
+  http.user_agent contains "python"
+  http.user_agent contains "Wget"
+  ```
+* **Find HTTP packets with Cookies or Authorization headers:**
+  ```wireshark
+  http.cookie
+  http.authorization
+  ```
+
+### 5.2 DNS Traffic Analysis
+* **All DNS queries (Requests):**
+  ```wireshark
+  dns.flags.response == 0
+  ```
+* **All DNS responses:**
+  ```wireshark
+  dns.flags.response == 1
+  ```
+* **Filter DNS queries for a specific domain:**
+  ```wireshark
+  dns.qry.name == "example.com"
+  dns.qry.name contains "malicious"
+  ```
+* **Filter by DNS Record Type:**
+  ```wireshark
+  dns.qry.type == 1     # A Record (IPv4)
+  dns.qry.type == 28    # AAAA Record (IPv6)
+  dns.qry.type == 15    # MX Record (Mail)
+  dns.qry.type == 16    # TXT Record (Often abused for DNS tunneling/C2)
+  ```
+* **Find failed DNS lookups (NXDOMAIN, SERVFAIL, etc.):**
+  ```wireshark
+  dns.flags.rcode != 0
+  dns.flags.rcode == 3  # NXDOMAIN (Domain does not exist - DGA indicator)
+  ```
+* **Detect unusually long DNS queries (Potential DNS Tunneling / Exfiltration):**
+  ```wireshark
+  dns && frame.len > 150
+  ```
+
+### 5.3 TLS / HTTPS Traffic Analysis
+* **TLS Client Hello (Initial handshake from client):**
+  ```wireshark
+  tls.handshake.type == 1
+  ```
+* **TLS Server Hello (Server response in handshake):**
+  ```wireshark
+  tls.handshake.type == 2
+  ```
+* **Filter by Server Name Indication (SNI - Reveals domain name in HTTPS):**
+  ```wireshark
+  tls.handshake.extensions_server_name contains "github.com"
+  ```
+* **Filter by TLS Version:**
+  ```wireshark
+  tls.record.version == 0x0301   # TLS 1.0 (Deprecated/Insecure)
+  tls.record.version == 0x0303   # TLS 1.2
+  tls.handshake.extensions.supported_version == 0x0304 # TLS 1.3
+  ```
+* **TLS Alert messages (Handshake failures / Certificate errors):**
+  ```wireshark
+  tls.alert_message
+  ```
+
+### 5.4 DHCP, ARP, ICMP & FTP/SMTP
+* **DHCP Traffic (IP assignment / Rogue DHCP detection):**
+  ```wireshark
+  dhcp
+  dhcp.option.dhcp == 1  # DHCP Discover
+  dhcp.option.dhcp == 2  # DHCP Offer
+  ```
+* **ARP Spoofing / Gratuitous ARP detection:**
+  ```wireshark
+  arp.duplicate-address-detected
+  arp.isgratuitous == 1
+  ```
+* **ICMP Ping Requests & Replies:**
+  ```wireshark
+  icmp.type == 8   # Echo (Ping) Request
+  icmp.type == 0   # Echo (Ping) Reply
+  icmp.type == 3   # Destination Unreachable
+  ```
+* **Cleartext Credentials in FTP / Telnet / SMTP:**
+  ```wireshark
+  ftp.request.command == "USER" || ftp.request.command == "PASS"
+  smtp.req.command == "AUTH"
+  ```
+
+---
+
+## 6. Advanced Filtering Techniques
+
+### 6.1 Searching Packet Payloads & Bytes
+* **Search any packet for a plain-text string (Case-sensitive):**
+  ```wireshark
+  frame contains "password"
+  ```
+* **Case-insensitive text search using Regex (`matches`):**
+  ```wireshark
+  frame matches "(?i)password"
+  ```
+* **Search for a hexadecimal byte sequence:**
+  ```wireshark
+  udp contains 81:60:03
+  tcp contains 4d:5a   # "MZ" header (Windows Executable/PE file transfer)
+  ```
+* **Filter by packet size (Frame length):**
+  ```wireshark
+  frame.len > 1000
+  frame.len < 64
+  ```
+
+### 6.2 Regular Expressions (`matches`)
+* **HTTP URIs ending with `.exe` or `.ps1`:**
+  ```wireshark
+  http.request.uri matches "\.(exe|ps1)$"
+  ```
+* **HTTP URIs ending with `gl=se`:**
+  ```wireshark
+  http.request.uri matches "gl=se$"
+  ```
+
+### 6.3 MAC Address & Hardware Filtering
+* **Source or Destination MAC address:**
+  ```wireshark
+  eth.src == 00:11:22:33:44:55
+  eth.dst == 00:11:22:33:44:55
+  eth.addr == 00:11:22:33:44:55
+  ```
+* **Filter by Vendor OUI (First 3 bytes of MAC address):**
+  ```wireshark
+  eth.addr[0:3] == 00:06:5B
+  ```
+* **Exclude Broadcast traffic (`ff:ff:ff:ff:ff:ff`):**
+  ```wireshark
+  eth.dst != ff:ff:ff:ff:ff:ff
+  ```
+
+---
+
+## 7. Malware, Threat Hunting & SOC Investigation Filters
+
+Use these filters during incident response and security audits to uncover malicious activity:
+
+| Investigation Scenario | Display Filter | What to Look For |
+| :--- | :--- | :--- |
+| **Port Scanning (SYN Scan)** | `tcp.flags.syn == 1 && tcp.flags.ack == 0` | Single source IP sending SYNs to many ports. |
+| **Lateral Movement (SMB)** | `smb || smb2` | Unauthorized Windows file share enumeration. |
+| **Remote Execution (RPC)** | `dcerpc` | Windows service/WMI remote execution attempts. |
+| **Windows Admin Ports** | `tcp.dstport in {135 139 445 3389 5985}` | RPC, NetBIOS, SMB, RDP, and WinRM connections. |
+| **Data Exfiltration (POST)** | `http.request.method == "POST"` | Large outbound payloads to unknown external IPs. |
+| **Executable Downloads** | `http contains "This program cannot be run in DOS mode"` | Unencrypted Windows `.exe` downloads over HTTP. |
+| **Suspicious User-Agents** | `http.user_agent matches "(?i)(curl|wget|python|powershell|nmap|sqlmap)"` | Automated scripts, scanners, or C2 agents. |
+| **DNS Tunneling / C2** | `dns.qry.type == 16 || frame.len > 200 && dns` | Large TXT records or abnormally long DNS queries. |
+| **Failed Logins (Kerberos)** | `kerberos.error_code != 0` | Brute-force or password spraying in Active Directory. |
+| **Cleartext Passwords** | `frame matches "(?i)(password|passwd|pwd|secret|token)="` | Credentials sent over unencrypted protocols. |
+
+---
+
+## 8. Following Streams & Conversations
+
+Wireshark allows you to reconstruct entire conversations between two endpoints:
+
+1. Right-click any packet belonging to the conversation.
+2. Navigate to **Follow** $\rightarrow$ **TCP Stream** (or **UDP Stream** / **TLS Stream** / **HTTP Stream**).
+3. Wireshark automatically applies a stream filter:
+   ```wireshark
+   tcp.stream == 4
+   udp.stream == 2
+   ```
+4. You can switch the data view between **ASCII**, **Hex Dump**, **C Arrays**, or **Raw** to inspect transferred files or commands.
+
+---
+
+## 9. Wireshark Operators & Syntax Reference
+
+| Operator | Alternative | Meaning | Example |
+| :--- | :--- | :--- | :--- |
+| `==` | `eq` | Equal to | `tcp.port == 80` |
+| `!=` | `ne` | Not equal to | `tcp.port != 443` |
+| `>` | `gt` | Greater than | `frame.len > 1000` |
+| `<` | `lt` | Less than | `frame.len < 100` |
+| `>=` | `ge` | Greater than or equal to | `ip.ttl >= 64` |
+| `<=` | `le` | Less than or equal to | `tcp.window_size <= 1024` |
+| `&&` | `and` | Logical AND | `tcp && ip.src == 10.0.0.1` |
+| `\|\|` | `or` | Logical OR | `dns \|\| http` |
+| `!` | `not` | Logical NOT | `!arp` |
+| `contains` | — | Substring or byte match | `http contains "admin"` |
+| `matches` | `~` | Perl-compatible Regex | `http.host matches "\.ru$"` |
+| `in` | — | Set membership | `tcp.port in {80 443 8080}` |
+
+---
+
+## 10. Critical Wireshark Gotchas (Common Mistakes)
+
+### ❌ Mistake 1: Using `!=` with dual-direction fields (`ip.addr`, `tcp.port`, `eth.addr`)
+* **Wrong:**
+  ```wireshark
+  ip.addr != 10.43.54.65
+  ```
+  *Why it fails:* `ip.addr` matches **both** `ip.src` and `ip.dst`. If a packet is from `10.43.54.65` to `8.8.8.8`, Wireshark checks if *either* IP is not `10.43.54.65`. Since `8.8.8.8 != 10.43.54.65` is **True**, the packet still shows up!
+* **Correct:**
+  ```wireshark
+  !(ip.addr == 10.43.54.65)
+  ```
+  *Always wrap the equality check in `!(...)` when excluding an IP, port, or MAC address.*
+
+### ❌ Mistake 2: Mixing Capture Filter and Display Filter Syntax
+* Typing `ip.addr == 192.168.1.1` into the **Capture Filter** box will fail (turn red) because Capture Filters require BPF syntax (`host 192.168.1.1`).
+* Typing `host 192.168.1.1` into the **Display Filter** box will fail because Display Filters require Wireshark syntax (`ip.addr == 192.168.1.1`).
+
+### ❌ Mistake 3: Filtering HTTPS payloads with `http`
+* HTTPS traffic is encrypted with TLS. Using `http contains "password"` will not show HTTPS traffic. Instead, use `tls.handshake.extensions_server_name` to see the domain name in the unencrypted TLS Client Hello.
