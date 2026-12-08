@@ -3,9 +3,9 @@
 Wireshark filters are used to isolate specific network packets from captured traffic. Instead of manually analyzing thousands of packets, filters allow you to capture or display only the exact traffic required for troubleshooting, network engineering, or security investigations.
 
 ---
-
-## 1. Capture Filters vs. Display Filters
 ![](images/1.png)
+## 1. Capture Filters vs. Display Filters
+
 Wireshark utilizes two distinct filtering engines depending on whether you are filtering traffic **before** or **after** it is recorded.
 
 | Feature | Capture Filter | Display Filter |
